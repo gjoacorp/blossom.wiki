@@ -1,7 +1,13 @@
 ## `transform`
 
-The `transform` component is used to store an entity's position, rotation, and scale data.
+**Description:** Used to store an entity's position, rotation, and scale data each as a `glm::vec3`.
 
-## `mesh`
+**Size:** 36 bytes.
 
-[headers/components/mesh](https://github.com/gjoacorp/blossom/blob/main/headers/components/mesh)
+## `transform_matrix`
+
+**Description:** Used to store an entity's local-to-world matrix as a `glm::mat4`. 
+
+**Size:** 64 bytes.
+
+**Additional:** This matrix is initialised as the $4 \times 4$ identity matrix.
