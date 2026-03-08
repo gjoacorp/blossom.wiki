@@ -44,7 +44,3 @@ Adding new behaviour to *blossom* is as simple as creating components to store s
 
 **Note:** All components in *blossom* are in the `blossom::component` namespace (located in `headers/components`), and all systems are in the `blossom::system` namespace (located in `headers/systems`). Feel free to take a look at them.
 
-## What are the advantages of ECS?
-
-The major advantages of using an ECS is that 
-
