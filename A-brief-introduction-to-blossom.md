@@ -49,7 +49,7 @@ Adding new behaviour to *blossom* is as simple as creating components to store s
 
 **Note:** All components in *blossom* are in the `blossom::component` namespace (located in `headers/components`), and all systems are in the `blossom::system` namespace (located in `headers/systems`). Feel free to take a look at them.
 
-## How to optimise components
+## Optimising components
 
 The golden rule to adhere to when creating components is: Make them as small as physically possible. As we'll see, achieving this has some nuance. 
 
