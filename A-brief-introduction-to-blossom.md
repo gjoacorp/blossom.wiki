@@ -104,3 +104,9 @@ aaaacccceeeebd*
 Hence, it's now 16 bytes, with a single byte of padding.
 
 Thus, when designing components, it's important to consider the alignment requirements of the types that are stored within to achieve maximum cache-efficiency.
+
+## Optimising systems
+
+Referring to the `BC_system` introduced earlier, its `update` function makes one expensive assumption: Every entity's `B` component has changed since the previous call to `update`. What is meant by this is that `update` performs `C_comp.z = B_comp.x + B_comp.y` irrespective of whether `B_comp` has actually changed since the last call. 
+
+This is not the system's fault: It has no knowledge of what the previous state of `B_comp` was. However, if this system processed 1,000,000 entities with unchanging `B` components, it would be performing 1,000,000 operations every single update call when it actually only needs to perform these 1,000,000 operations once. All future `update` calls should effectively do nothing.
