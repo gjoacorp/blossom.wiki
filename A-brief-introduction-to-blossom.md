@@ -6,18 +6,18 @@ From a high-level perspective, an ECS is unsurprisingly comprised of: **Entities
 
 For example, let's suppose that we have three components: `A`, `B`, and `C`. To reiterate, these are just structs containing some data. We might choose to create a system that is only interested in entities that have components `B` and `C` (i.e. both of them). This system will efficiently determine which entities have components `B` and `C` (using EnTT), read the data from the components, execute some logic, and then potentially write back data to some of the components.
 
-To continue with this example, let's suppose `B` and `C` take the following form:
+To continue with this example, let's suppose that `B` and `C` take the following form:
 ```cpp
 struct B
 {
   float x = 0.0F;
   float y = 0.0F;
-}
+};
 
 struct C
 {
   float z = 0.0F;
-}
+};
 ```
 Moreover, let's suppose that our system, which we'll call `BC_system`, simply reads the two floats from `B`, adds them together, then stores the result in `C`. The code for this would like the following:
 
@@ -44,3 +44,54 @@ Adding new behaviour to *blossom* is as simple as creating components to store s
 
 **Note:** All components in *blossom* are in the `blossom::component` namespace (located in `headers/components`), and all systems are in the `blossom::system` namespace (located in `headers/systems`). Feel free to take a look at them.
 
+## How to optimise components
+
+The golden rule to adhere to when creating components is: Make them as small as physically possible. As we'll see, achieving this has some nuance. 
+
+### Alignment requirements and padding
+
+Every type/object in C++ has an [alignment requirement](https://en.cppreference.com/w/cpp/language/objects.html#Alignment). This can be queried by `alignof(type)`. For example, `alignof(float)` returns 4 (bytes) and `alignof(char)` returns 1.
+
+Hence, we'll ask the following question: How large is the struct `D`?
+
+```cpp
+struct D
+{
+  float a;
+  char  b;
+  float c;
+  char  d;
+  float e;
+};
+```
+`D` contains three floats and two chars, so it's theoretical total size is `(3 * 4) + (2 * 1) = 14` bytes. This calculation assumes that it's stored in memory in the following form:
+
+```
+aaaabccccdeeee
+```
+However, `sizeof(D)` returns 20 bytes, which is 6 bytes off of the theoretical size.
+
+The reason for this difference is that floats have a 4 byte alignment requirement, so `D` is actually stored in memory as:
+
+```
+aaaab***ccccd***eeee
+```
+The asterisks show where **padding** is placed such that the alignment requirements can be met.
+
+If, however, we reorganise `D` as shown below,
+
+```cpp
+struct D
+{
+  float a;
+  float c;
+  float e;
+  char  b;
+  char  d;
+};
+```
+then it now gets stored in memory as:
+```
+aaaacccceeeebd*
+```
+Hence, it's now 16 bytes, with a single byte of padding.
