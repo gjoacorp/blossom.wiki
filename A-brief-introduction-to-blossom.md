@@ -1,10 +1,15 @@
-*blossom* uses an **entity component system** (ECS) framework for improved performance and extensibility. This is provided by the [EnTT](https://github.com/skypjack/entt) library.
+## Introduction
+
+This article aims to provide the reader with a bird's eye view of *blossom*'s architecture. After reading, hopefully you'll leave with a better understanding of the major pieces in play in the engine. This should help empower you to make your own additions or spot improvements to be made in the existing code base.
 
 ## ECS fundamentals
+*blossom* uses an **entity component system** (ECS) framework for improved performance and extensibility over the more traditional OOP approach. This is provided by the [EnTT](https://github.com/skypjack/entt) library.
 
 From a high-level perspective, an ECS is unsurprisingly comprised of: **Entities**, **components**, and **systems**. An entity is simply a unique ID, a component is a struct of data, and a system is a collection of logic that processes all entities that have a certain set of components.
 
-For example, let's suppose that we have three components: `A`, `B`, and `C`. To reiterate, these are just structs containing some data. We might choose to create a system that is only interested in entities that have components `B` and `C` (i.e. both of them). This system will efficiently determine which entities have components `B` and `C` (using EnTT), read the data from the components, execute some logic, and then potentially write back data to some of the components.
+To provide an analogy, an entity is like a box that we can place components into. For the sake of the analogy, let's imagine that these components are things like screws, cogs, wheels, motors, and whatnot. The systems are like machines: They look in the box, check if it contains the correct components, and then do some sort of operation. For instance, a system might lengthen all screws by 1cm before returning them to the box, provided that the box being investigated actually contains a screw. If not, it's ignored by the system (in fact, the system never actually sees this box).
+
+To consider a programmatic example, let's suppose that we have three components: `A`, `B`, and `C`. To reiterate, these are just structs containing some data. We might choose to create a system that is only interested in entities that have components `B` and `C` (i.e. both of them). This system will efficiently determine which entities have components `B` and `C` (using EnTT), read the data from the components, execute some logic, and then potentially write back data to some of the components.
 
 To continue with this example, let's suppose that `B` and `C` take the following form:
 ```cpp
