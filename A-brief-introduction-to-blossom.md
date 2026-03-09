@@ -53,11 +53,13 @@ Adding new behaviour to *blossom* is as simple as creating components to store s
 
 The golden rule to adhere to when creating components is: Make them as small as physically possible. As we'll see, achieving this has some nuance. 
 
-### Alignment requirements and padding
+### Alignment requirements
 
 Every type/object in C++ has an [alignment requirement](https://en.cppreference.com/w/cpp/language/objects.html#Alignment). This can be queried by `alignof(type)`. For example, `alignof(float)` returns 4 (bytes) and `alignof(char)` returns 1.
 
-Hence, we'll ask the following question: How large is the struct `D`?
+### Padding
+
+Now that we know about alignment requirements, we'll ask the following question: How large is the struct `D`?
 
 ```cpp
 struct D
@@ -69,12 +71,12 @@ struct D
   float e;
 };
 ```
-`D` contains three floats and two chars, so it's theoretical total size is `(3 * 4) + (2 * 1) = 14` bytes. This calculation assumes that it's stored in memory in the following form:
+Well, `D` contains three floats and two chars, so it's theoretical total size is `(3 * 4) + (2 * 1) = 14` bytes. This calculation assumes that it's stored in memory in the following form:
 
 ```
 aaaabccccdeeee
 ```
-However, `sizeof(D)` returns 20 bytes, which is 6 bytes off of the theoretical size.
+However, `sizeof(D)` returns 20 bytes, which is 6 bytes larger than the theoretical size. What's going on here?
 
 The reason for this difference is that floats have a 4 byte alignment requirement, so `D` is actually stored in memory as:
 
@@ -100,3 +102,5 @@ then it now gets stored in memory as:
 aaaacccceeeebd*
 ```
 Hence, it's now 16 bytes, with a single byte of padding.
+
+Thus, when designing components, it's important to consider the alignment requirements of the types that are stored within to achieve maximum cache-efficiency.
